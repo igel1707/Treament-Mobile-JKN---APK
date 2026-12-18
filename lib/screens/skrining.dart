@@ -123,7 +123,7 @@ class _SkriningPageState extends State<SkriningPage> {
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, children: [
                               Text(tampil[k].nama.toUpperCase(), style: T.label.copyWith(color: C.n900, fontSize: 15)),
-                              const StatusBadge('Aktif'),
+                              const StatusBadge('Aktif', dot: true),
                             ]),
                             Text(_fmt(tampil[k].nomor), style: T.bodyMuted.copyWith(color: C.n900)),
                             Text(const {'Siti Rahayu': 'Peserta (Anda)', 'Budi Santoso': 'Suami', 'Rina Santoso': 'Anak'}[tampil[k].nama] ?? '', style: T.bodyMuted),
@@ -150,12 +150,6 @@ class _SkriningPageState extends State<SkriningPage> {
     final o = sesi.orang;
     if (o == null) {
       setState(() => _coba = true);
-      await tampilDialog(
-        context,
-        judul: 'Peserta Belum Dipilih',
-        pesan: 'Pilih peserta yang akan mengikuti skrining sebelum memulai.',
-        aksi: [const AksiDialog('Mengerti')],
-      );
       return;
     }
     await jalankanDenganMuat(context, 'Memeriksa kepesertaan', () => Future.delayed(const Duration(milliseconds: 1300)));
@@ -174,6 +168,7 @@ class _SkriningPageState extends State<SkriningPage> {
     await tampilDialog(
       context,
       judul: 'Persetujuan Skrining',
+      ikon: 'Persetujuan',
       pesan: 'Dengan menekan Setuju, Anda menyatakan:',
       isi: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Container(
@@ -190,8 +185,8 @@ class _SkriningPageState extends State<SkriningPage> {
                 padding: const EdgeInsets.symmetric(vertical: 5),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   const Icon(Icons.check_circle, color: C.blue, size: 26),
-                  const SizedBox(width: 10),
-                  Expanded(child: Text(t, style: T.bodyMuted.copyWith(color: C.n900))),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text(t, style: T.body.copyWith(color: C.n900))),
                 ]),
               ),
           ]),
@@ -273,7 +268,7 @@ class _SkriningPageState extends State<SkriningPage> {
             color: Colors.white,
             shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
-                side: BorderSide(color: _coba && o == null ? C.red : (o == null ? const Color(0xFF5E92BD) : C.blue), width: o == null ? 2 : 3)),
+                side: BorderSide(color: _coba && o == null ? C.red : (o == null ? const Color(0xFF5E92BD) : C.blue), width: (o == null && !_coba) ? 2 : 3)),
             child: InkWell(
               borderRadius: BorderRadius.circular(16),
               onTap: _pilihPeserta,
@@ -304,6 +299,15 @@ class _SkriningPageState extends State<SkriningPage> {
             ),
           ),
         ),
+        if (_coba && o == null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Row(children: [
+              const Icon(Icons.error_outline, color: C.red, size: 22),
+              const SizedBox(width: 6),
+              Expanded(child: Text('Pilih peserta terlebih dahulu.', style: T.bodyMuted.copyWith(color: C.red, fontWeight: FontWeight.w700))),
+            ]),
+          ),
         const SizedBox(height: 12),
         const _Catatan('Jawab sesuai kondisi Anda yang sebenarnya.'),
       ],
@@ -322,88 +326,91 @@ class _DataDiriPage extends StatefulWidget {
 
 class _DataDiriPageState extends State<_DataDiriPage> {
   _Sesi get s => widget.sesi;
+  final _bbC = TextEditingController();
+  final _tbC = TextEditingController();
+  bool _bbErr = false, _tbErr = false;
 
-  Future<void> _angka(bool berat) async {
-    final c = TextEditingController(text: (berat ? s.bb ?? 60 : s.tb ?? 155).toStringAsFixed(0));
-    final hasil = await showModalBottomSheet<double>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-      builder: (ctx) => Padding(
-        padding: EdgeInsets.fromLTRB(16, 24, 16, 16 + MediaQuery.of(ctx).viewInsets.bottom),
-        child: StatefulBuilder(builder: (ctx, set) {
-          void step(int d) {
-            final v = (double.tryParse(c.text) ?? 0) + d;
-            c.text = v.clamp(1, 300).toStringAsFixed(0);
-            set(() {});
-          }
-
-          return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(berat ? 'Berat badan (kg)' : 'Tinggi badan (cm)', style: T.h2),
-            const SizedBox(height: 12),
-            Row(children: [
-              SizedBox(width: kTap, child: BigButton('', leading: const Icon(Icons.remove, color: C.blue, size: 32), gaya: Gaya.outline, onTap: () => step(-1))),
-              const SizedBox(width: 12),
-              Expanded(
-                child: TextField(
-                  controller: c,
-                  autofocus: true,
-                  textAlign: TextAlign.center,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(3)],
-                  style: const TextStyle(fontFamily: 'Montserrat', fontSize: 24, fontWeight: FontWeight.w700),
-                  decoration: InputDecoration(
-                    contentPadding: const EdgeInsets.symmetric(vertical: 24),
-                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: C.blue, width: 2)),
-                    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: C.blue, width: 4)),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              SizedBox(width: kTap, child: BigButton('', leading: const Icon(Icons.add, color: C.blue, size: 32), gaya: Gaya.outline, onTap: () => step(1))),
-            ]),
-            const SizedBox(height: 16),
-            BigButton('Simpan Nilai', onTap: () {
-              final v = double.tryParse(c.text);
-              if (v != null && v > 0) Navigator.pop(ctx, v);
-            }),
-            const SizedBox(height: 8),
-            BigButton('Batal', gaya: Gaya.grey, onTap: () => Navigator.pop(ctx)),
-          ]);
-        }),
-      ),
-    );
-    if (hasil != null) setState(() => berat ? s.bb = hasil : s.tb = hasil);
+  @override
+  void initState() {
+    super.initState();
+    if (s.bb != null) _bbC.text = s.bb!.toStringAsFixed(0);
+    if (s.tb != null) _tbC.text = s.tb!.toStringAsFixed(0);
   }
 
-  Widget _isian(String label, double? v, String satuan, bool berat) => Expanded(
-        child: Semantics(
-          button: true, excludeSemantics: true,
-          label: '$label ${v == null ? 'belum diisi' : '${v.toStringAsFixed(0)} $satuan'}',
-          child: Material(
-            color: Colors.white,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: v == null ? const Color(0xFF5E92BD) : C.blue, width: v == null ? 2 : 3)),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(16),
-              onTap: () => _angka(berat),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: kTap),
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(label, style: T.bodyMuted),
-                    Row(children: [
-                      Expanded(child: Text(v == null ? '–' : v.toStringAsFixed(0), style: T.body.copyWith(fontWeight: FontWeight.w700))),
-                      Text(satuan, style: T.label.copyWith(color: C.n900)),
-                    ]),
-                  ]),
+  @override
+  void dispose() {
+    _bbC.dispose();
+    _tbC.dispose();
+    super.dispose();
+  }
+
+  double? _nilai(TextEditingController c, int lo, int hi) {
+    final n = int.tryParse(c.text);
+    return (n != null && n >= lo && n <= hi) ? n.toDouble() : null;
+  }
+
+  bool _luar(TextEditingController c, int lo, int hi) {
+    if (c.text.isEmpty) return false;
+    final n = int.tryParse(c.text);
+    return !(n != null && n >= lo && n <= hi);
+  }
+
+  void _ubah() {
+    setState(() {
+      s.bb = _nilai(_bbC, 20, 200);
+      s.tb = _nilai(_tbC, 100, 220);
+      _bbErr = false;
+      _tbErr = false;
+    });
+  }
+
+  void _lanjut() {
+    if (s.bb == null || s.tb == null) {
+      setState(() {
+        _bbErr = s.bb == null;
+        _tbErr = s.tb == null;
+      });
+      return;
+    }
+    Navigator.push(context, MaterialPageRoute(builder: (_) => _FormPage(sesi: s, jejakAwal: widget.jejakAwal)));
+  }
+
+  Widget _isian(String label, String satuan, TextEditingController c, bool err) {
+    final terisi = c.text.isNotEmpty;
+    return Expanded(
+      child: Container(
+        constraints: const BoxConstraints(minHeight: kTap),
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: err ? C.red : (terisi ? C.blue : const Color(0xFF5E92BD)), width: (err || terisi) ? 3 : 2),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(label, style: T.bodyMuted),
+          Row(children: [
+            Expanded(
+              child: TextField(
+                controller: c,
+                onChanged: (_) => _ubah(),
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(3)],
+                style: const TextStyle(fontFamily: 'Montserrat', fontSize: 24, fontWeight: FontWeight.w700, color: C.n900),
+                decoration: const InputDecoration(
+                  isDense: true,
+                  border: InputBorder.none,
+                  hintText: '–',
+                  hintStyle: TextStyle(fontFamily: 'Montserrat', fontSize: 24, fontWeight: FontWeight.w700, color: C.n600),
+                  contentPadding: EdgeInsets.symmetric(vertical: 4),
                 ),
               ),
             ),
-          ),
-        ),
-      );
+            Text(satuan, style: T.label.copyWith(color: C.n900)),
+          ]),
+        ]),
+      ),
+    );
+  }
 
   Widget _terkunci(String label, String nilai, Color? warna) => Expanded(
         child: Container(
@@ -426,23 +433,27 @@ class _DataDiriPageState extends State<_DataDiriPage> {
     final ok = imt != null && imtNormal(imt);
     final siap = s.bb != null && s.tb != null;
     final o = s.orang!;
+    final bbBad = _luar(_bbC, 20, 200), tbBad = _luar(_tbC, 100, 220);
+    final bbE = bbBad || _bbErr, tbE = tbBad || _tbErr;
+    final errs = [
+      if (bbBad) 'Berat badan harus 20–200 kg.' else if (_bbErr) 'Berat badan belum diisi.',
+      if (tbBad) 'Tinggi badan harus 100–220 cm.' else if (_tbErr) 'Tinggi badan belum diisi.',
+    ];
     return ScreenFrame(
       title: 'Data Diri',
-      jejak: [...widget.jejakAwal, 'Skrining', 'Data Diri'],
+      jejak: [...widget.jejakAwal, 'Data Diri'],
       onBack: () => Navigator.pop(context),
       footer: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (!siap)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: Row(children: [
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Icon(Icons.info_outline, size: 22, color: C.n700),
               const SizedBox(width: 8),
               Expanded(child: Text('Belum diisi: ${[if (s.bb == null) 'berat badan', if (s.tb == null) 'tinggi badan'].join(' dan ')}', style: T.bodyMuted)),
             ]),
           ),
-        BigButton('Lanjut ke Pertanyaan', onTap: siap
-            ? () => Navigator.push(context, MaterialPageRoute(builder: (_) => _FormPage(sesi: s, jejakAwal: widget.jejakAwal)))
-            : null),
+        BigButton('Lanjut ke Pertanyaan', gaya: siap ? Gaya.primary : Gaya.grey, onTap: _lanjut),
       ]),
       children: [
         Kartu(
@@ -454,7 +465,7 @@ class _DataDiriPageState extends State<_DataDiriPage> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, children: [
                     Text(o.nama.toUpperCase(), style: T.label.copyWith(color: C.n900)),
-                    const StatusBadge('Aktif'),
+                    const StatusBadge('Aktif', dot: true),
                   ]),
                   Text('${o.jk} · ${o.lahir}', style: T.bodyMuted),
                 ]),
@@ -474,9 +485,18 @@ class _DataDiriPageState extends State<_DataDiriPage> {
           ]),
         ),
         const SizedBox(height: 16),
-        Text('Berat dan tinggi badan', style: T.label.copyWith(color: C.n900)),
+        Text('Berat dan tinggi badan', style: T.h2.copyWith(fontSize: 18)),
         const SizedBox(height: 8),
-        Row(children: [_isian('Berat badan', s.bb, 'kg', true), const SizedBox(width: 10), _isian('Tinggi badan', s.tb, 'cm', false)]),
+        Row(children: [_isian('Berat badan', 'kg', _bbC, bbE), const SizedBox(width: 10), _isian('Tinggi badan', 'cm', _tbC, tbE)]),
+        if (errs.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Icon(Icons.error_outline, color: C.red, size: 22),
+              const SizedBox(width: 6),
+              Expanded(child: Text(errs.join(' '), style: T.bodyMuted.copyWith(color: C.red, fontWeight: FontWeight.w700))),
+            ]),
+          ),
         const SizedBox(height: 10),
         Row(children: [
           _terkunci('IMT', imt == null ? '–' : imt.toStringAsFixed(1).replaceAll('.', ','), null),
@@ -516,6 +536,12 @@ class _FormPageState extends State<_FormPage> {
   Future<void> _lanjut() async {
     if (!s.lengkap(kat)) {
       setState(() => cek = true);
+      await tampilDialog(
+        context,
+        judul: 'Ada Pertanyaan Belum Dijawab',
+        pesan: 'Jawab semua pertanyaan yang bertanda "Belum dijawab", lalu tekan tombol lagi.',
+        aksi: [const AksiDialog('Mengerti')],
+      );
       return;
     }
     if (kat < kategoriSkrining.length - 1) {
@@ -526,6 +552,7 @@ class _FormPageState extends State<_FormPage> {
     await tampilDialog(
       context,
       judul: 'Simpan Hasil Skrining?',
+      ikon: 'Skrining',
       pesan: 'Jawaban tidak dapat diubah setelah disimpan.',
       aksi: [AksiDialog('Ya, Simpan', onTap: () => simpan = true), const AksiDialog('Kembali', gaya: Gaya.outline)],
     );
@@ -584,10 +611,12 @@ class _FormPageState extends State<_FormPage> {
           ),
         const SizedBox(height: 12),
         if (kat == 0) ...[
-          Kartu(
-            border: C.n200,
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFD3D8DC), width: 2)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Tinggi dan Berat Badan', style: T.label.copyWith(color: C.n900)),
+              Text('Tinggi dan Berat Badan', style: T.h2.copyWith(fontSize: 18)),
               const SizedBox(height: 8),
               Row(children: [
                 _Mini('Tinggi badan', '${s.tb?.toStringAsFixed(0)} cm'),
@@ -627,11 +656,11 @@ class _Mini extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Expanded(
         child: Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(color: C.blue50.withValues(alpha: 0.6), borderRadius: BorderRadius.circular(12)),
+          decoration: BoxDecoration(color: const Color(0xFFF1F7FB), borderRadius: BorderRadius.circular(14)),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(a, style: T.bodyMuted),
-            Text(b, style: T.body.copyWith(fontWeight: FontWeight.w700, color: warna ?? C.n900)),
+            Text(a, style: T.bodyMuted.copyWith(color: C.n700)),
+            Text(b, style: T.body.copyWith(fontSize: 18, fontWeight: FontWeight.w700, color: warna ?? C.n900)),
           ]),
         ),
       );
@@ -646,10 +675,22 @@ class _Soal extends StatelessWidget {
   const _Soal({required this.nomor, required this.teks, required this.nilai, required this.galat, required this.onPilih});
 
   @override
-  Widget build(BuildContext context) => Kartu(
-        border: galat ? C.red : C.n200,
+  Widget build(BuildContext context) => Container(
+        width: double.infinity,
+        padding: const EdgeInsets.fromLTRB(12, 14, 14, 14),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: galat ? C.red : const Color(0xFFD3D8DC), width: galat ? 4 : 2)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('$nomor. $teks', style: T.body),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Container(
+              width: 32,
+              height: 32,
+              margin: const EdgeInsets.only(right: 10),
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(color: C.blue50, shape: BoxShape.circle),
+              child: Text('$nomor', style: T.bodyMuted.copyWith(color: const Color(0xFF064A73), fontWeight: FontWeight.w700, fontSize: 16, height: 1)),
+            ),
+            Expanded(child: Text(teks, style: T.body.copyWith(fontSize: 18))),
+          ]),
           const SizedBox(height: 12),
           Row(children: [
             for (final v in const ['Ya', 'Tidak']) ...[
@@ -685,9 +726,9 @@ class _Soal extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Row(children: [
-                const Icon(Icons.error, color: C.red, size: 20),
+                const Icon(Icons.warning_rounded, color: Color(0xFF1B1F23), size: 22),
                 const SizedBox(width: 6),
-                Text('Belum dijawab', style: T.bodyMuted.copyWith(color: C.red, fontWeight: FontWeight.w700)),
+                Text('Belum dijawab', style: T.bodyMuted.copyWith(color: C.red, fontWeight: FontWeight.w700, fontSize: 15)),
               ]),
             ),
         ]),
@@ -713,9 +754,12 @@ class _HasilPage extends StatelessWidget {
         BigButton('Halaman Utama', gaya: Gaya.grey, onTap: () => Navigator.of(context).popUntil((x) => x.isFirst)),
       ]),
       children: [
-        Kartu(
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(18, 14, 18, 16),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFD3D8DC), width: 2)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Info Pelaksanaan Skrining', style: T.label.copyWith(color: C.n900)),
+            Text('Info Pelaksanaan Skrining', style: T.label.copyWith(color: C.n700)),
             const SizedBox(height: 10),
             Row(children: [
               _Avatar(sesi.orang?.nama ?? ''),
@@ -724,31 +768,31 @@ class _HasilPage extends StatelessWidget {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, children: [
                     Text((sesi.orang?.nama ?? '').toUpperCase(), style: T.label.copyWith(color: C.n900)),
-                    const StatusBadge('Aktif'),
+                    const StatusBadge('Aktif', dot: true),
                   ]),
                   Text(_fmt(sesi.orang?.nomor ?? ''), style: T.bodyMuted),
                 ]),
               ),
             ]),
-            const Divider(height: 24),
+            Container(height: 2, margin: const EdgeInsets.symmetric(vertical: 12), color: C.n200),
             for (final (ic, a, b) in const [
               (Icons.calendar_today_outlined, 'Tanggal skrining', '24 November 2026'),
               (Icons.schedule, 'Skrining berikutnya', '1 Januari 2027'),
               (Icons.local_hospital_outlined, 'Fasilitas Kesehatan Tingkat Pertama (FKTP)', 'Puskesmas Contoh'),
             ])
               Padding(
-                padding: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.only(bottom: 12),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Container(
                     width: 40, height: 40,
-                    decoration: BoxDecoration(color: C.blue50, borderRadius: BorderRadius.circular(10)),
+                    decoration: BoxDecoration(color: C.blue50, borderRadius: BorderRadius.circular(12)),
                     child: Icon(ic, color: C.blue, size: 22),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(a, style: T.bodyMuted),
-                      Text(b, style: T.body.copyWith(fontWeight: FontWeight.w700)),
+                      Text(a, style: T.bodyMuted.copyWith(color: C.n600)),
+                      Text(b, style: T.body.copyWith(fontWeight: FontWeight.w600)),
                     ]),
                   ),
                 ]),
@@ -756,35 +800,81 @@ class _HasilPage extends StatelessWidget {
           ]),
         ),
         const SizedBox(height: 12),
-        Kartu(
-          color: r.isEmpty ? C.green50 : C.amber50,
-          border: r.isEmpty ? C.green : const Color(0xFFE0A800),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Icon(r.isEmpty ? Icons.check_circle_outline : Icons.warning_amber_rounded, color: r.isEmpty ? C.green : C.amber800, size: 32),
-              const SizedBox(width: 10),
+        if (r.isEmpty)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+            decoration: BoxDecoration(color: C.green50, borderRadius: BorderRadius.circular(20), border: Border.all(color: C.green, width: 2)),
+            child: Row(children: [
+              Container(
+                width: 44, height: 44,
+                decoration: const BoxDecoration(color: C.green, shape: BoxShape.circle),
+                child: const Icon(Icons.check, color: Colors.white, size: 26),
+              ),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Hasil skrining', style: T.bodyMuted.copyWith(color: C.n900)),
-                  Text(r.isEmpty ? 'Risiko rendah' : 'Anda berisiko pada ${r.length} penyakit', style: T.h2),
+                  Text('Risiko rendah', style: T.h2.copyWith(fontSize: 18)),
+                  Text('Tidak ditemukan risiko dari jawaban Anda.', style: T.body),
                 ]),
               ),
             ]),
-            const SizedBox(height: 8),
-            if (r.isEmpty) Text('Tidak ditemukan risiko dari jawaban Anda.', style: T.body),
-            for (final n in r) Text(n, style: T.body.copyWith(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 10),
-            Text.rich(TextSpan(style: T.bodyMuted.copyWith(color: C.n900), children: [
-              const TextSpan(text: 'Hasil ini menunjukkan '),
-              const TextSpan(text: 'risiko', style: TextStyle(fontWeight: FontWeight.w700)),
-              const TextSpan(text: ', bukan diagnosis.'),
-            ])),
-          ]),
-        ),
+          )
+        else
+          Container(
+            width: double.infinity,
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFE0B04C), width: 2)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Container(
+                color: C.amber50,
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                child: Row(children: [
+                  Container(
+                    width: 44, height: 44,
+                    decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                    child: const Icon(Icons.warning_amber_rounded, color: C.amber800, size: 28),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('Hasil skrining', style: T.body.copyWith(color: C.n900)),
+                      Text('Anda berisiko pada ${r.length} penyakit', style: T.h2.copyWith(fontSize: 18)),
+                    ]),
+                  ),
+                ]),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 14, 18, 16),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  for (final n in r)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Container(
+                          width: 10, height: 10,
+                          margin: const EdgeInsets.only(top: 8, right: 10),
+                          decoration: const BoxDecoration(color: C.red, shape: BoxShape.circle),
+                        ),
+                        Expanded(child: Text(n, style: T.body.copyWith(fontWeight: FontWeight.w600, color: C.n900))),
+                      ]),
+                    ),
+                  Text.rich(TextSpan(style: T.body.copyWith(color: C.n700), children: const [
+                    TextSpan(text: 'Hasil ini menunjukkan '),
+                    TextSpan(text: 'risiko', style: TextStyle(fontWeight: FontWeight.w700, color: C.n900)),
+                    TextSpan(text: ', bukan diagnosis.'),
+                  ])),
+                ]),
+              ),
+            ]),
+          ),
         const SizedBox(height: 12),
-        Kartu(
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(18, 14, 18, 16),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFD3D8DC), width: 2)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Langkah selanjutnya', style: T.label.copyWith(color: C.n900)),
+            Text('Langkah selanjutnya', style: T.h2.copyWith(fontSize: 18)),
             const SizedBox(height: 10),
             for (final (i, t) in [
               'Konsultasikan hasil ini dengan dokter di FKTP Anda, Puskesmas Contoh.',
@@ -798,10 +888,10 @@ class _HasilPage extends StatelessWidget {
                   Container(
                     width: 28, height: 28, alignment: Alignment.center,
                     decoration: const BoxDecoration(color: C.blue, shape: BoxShape.circle),
-                    child: Text('${i + 1}', style: T.label.copyWith(color: Colors.white, fontSize: 14)),
+                    child: Text('${i + 1}', style: T.label.copyWith(color: Colors.white, fontSize: 16)),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(child: Text(t, style: T.bodyMuted.copyWith(color: C.n900))),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text(t, style: T.body.copyWith(color: C.n900))),
                 ]),
               ),
           ]),
@@ -815,29 +905,76 @@ class _JawabanPage extends StatelessWidget {
   final _Sesi sesi;
   final List<String> jejakAwal;
   const _JawabanPage({required this.sesi, required this.jejakAwal});
+
+  BoxDecoration get _kotak => BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.n200, width: 2));
+
   @override
-  Widget build(BuildContext context) => ScreenFrame(
-        title: 'Jawaban Skrining',
-        jejak: [...jejakAwal, 'Hasil', 'Jawaban'],
-        onBack: () => Navigator.pop(context),
-        footer: BigButton('Kembali ke Hasil', onTap: () => Navigator.pop(context)),
-        children: [
-          Text('Halaman ini hanya menampilkan jawaban; jawaban tidak dapat diubah.', style: T.bodyMuted),
-          for (var k = 0; k < kategoriSkrining.length; k++) ...[
-            const SizedBox(height: 16),
-            Text(kategoriSkrining[k].nama, style: T.h2),
+  Widget build(BuildContext context) {
+    final imt = imtDari(sesi.bb, sesi.tb);
+    final ok = imt != null && imtNormal(imt);
+    return ScreenFrame(
+      title: 'Jawaban Skrining',
+      jejak: [...jejakAwal, 'Hasil', 'Jawaban'],
+      onBack: () => Navigator.pop(context),
+      footer: BigButton('Kembali ke Hasil', gaya: Gaya.outline, onTap: () => Navigator.pop(context)),
+      children: [
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFD3D8DC), width: 2)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Tinggi dan Berat Badan', style: T.h2.copyWith(fontSize: 18)),
+            const SizedBox(height: 10),
+            Row(children: [
+              _Mini('Tinggi badan', '${sesi.tb?.toStringAsFixed(0) ?? '-'} cm'),
+              const SizedBox(width: 8),
+              _Mini('Berat badan', '${sesi.bb?.toStringAsFixed(0) ?? '-'} kg'),
+            ]),
             const SizedBox(height: 8),
-            for (var i = 0; i < kategoriSkrining[k].soal.length; i++) ...[
-              Kartu(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('${i + 1}. ${kategoriSkrining[k].soal[i]}', style: T.body),
-                  const SizedBox(height: 6),
-                  Text('Jawaban: ${sesi.jawab['$k-$i'] ?? '-'}', style: T.body.copyWith(fontWeight: FontWeight.w700, color: C.blue900)),
-                ]),
-              ),
-              const SizedBox(height: 8),
-            ],
-          ],
+            Row(children: [
+              _Mini('IMT', imt == null ? '-' : imt.toStringAsFixed(1).replaceAll('.', ',')),
+              const SizedBox(width: 8),
+              _Mini('Kesimpulan IMT', imt == null ? '-' : (ok ? 'Tidak berisiko' : 'Berisiko'), warna: imt == null ? null : (ok ? C.green : C.red)),
+            ]),
+          ]),
+        ),
+        for (var k = 0; k < kategoriSkrining.length; k++) ...[
+          const SizedBox(height: 12),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: _kotak,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('${k + 1}. ${kategoriSkrining[k].nama}', style: T.h2),
+              for (var i = 0; i < kategoriSkrining[k].soal.length; i++)
+                Container(
+                  margin: const EdgeInsets.only(top: 12),
+                  padding: const EdgeInsets.only(top: 12),
+                  decoration: const BoxDecoration(border: Border(top: BorderSide(color: C.n200, width: 2))),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Container(
+                      width: 32, height: 32,
+                      margin: const EdgeInsets.only(right: 10),
+                      alignment: Alignment.center,
+                      decoration: const BoxDecoration(color: C.blue50, shape: BoxShape.circle),
+                      child: Text('${i + 1}', style: T.bodyMuted.copyWith(color: const Color(0xFF064A73), fontWeight: FontWeight.w700, height: 1)),
+                    ),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(kategoriSkrining[k].soal[i], style: T.body.copyWith(color: C.n900)),
+                        const SizedBox(height: 4),
+                        Text.rich(TextSpan(style: T.body.copyWith(color: C.n700), children: [
+                          const TextSpan(text: 'Jawaban: '),
+                          TextSpan(text: sesi.jawab['$k-$i'] ?? 'Belum dijawab', style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF064A73))),
+                        ])),
+                      ]),
+                    ),
+                  ]),
+                ),
+            ]),
+          ),
         ],
-      );
+      ],
+    );
+  }
 }

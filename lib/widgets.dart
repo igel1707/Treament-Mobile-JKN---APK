@@ -68,14 +68,18 @@ class BigButton extends StatelessWidget {
 class StatusBadge extends StatelessWidget {
   final String label;
   final bool ok;
-  const StatusBadge(this.label, {super.key, this.ok = true});
+  final bool dot;
+  const StatusBadge(this.label, {super.key, this.ok = true, this.dot = false});
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         decoration: BoxDecoration(color: ok ? C.green50 : C.red50, borderRadius: BorderRadius.circular(999)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(ok ? Icons.check_circle : Icons.cancel, size: 18, color: ok ? C.green : C.red),
-          const SizedBox(width: 6),
+          if (dot)
+            Icon(Icons.circle, size: 8, color: ok ? C.green : C.red)
+          else
+            Icon(ok ? Icons.check_circle : Icons.cancel, size: 18, color: ok ? C.green : C.red),
+          SizedBox(width: dot ? 5 : 6),
           Text(label, style: T.label.copyWith(color: ok ? C.green : C.red)),
         ]),
       );
@@ -135,7 +139,8 @@ class _ScreenFrameState extends State<ScreenFrame> {
 
   @override
   Widget build(BuildContext context) {
-    final jejak = widget.jejak;
+    final j0 = widget.jejak;
+    final jejak = j0.length > 3 ? [j0.first, '…', ...j0.sublist(j0.length - 2)] : j0;
     return Scaffold(
       backgroundColor: C.bg,
       body: Column(children: [
@@ -457,6 +462,7 @@ Future<void> tampilDialog(
   required String judul,
   required String pesan,
   bool bahaya = false,
+  String? ikon,
   Widget? isi,
   required List<AksiDialog> aksi,
 }) {
@@ -473,7 +479,10 @@ Future<void> tampilDialog(
             child: Container(
               width: 76, height: 76,
               decoration: BoxDecoration(color: bahaya ? C.red50 : C.blue50, shape: BoxShape.circle),
-              child: Icon(bahaya ? Icons.error_outline : Icons.info_outline, size: 40, color: bahaya ? C.red : C.blue),
+              alignment: Alignment.center,
+              child: ikon != null
+                  ? Ikon(ikon, size: 44)
+                  : Icon(bahaya ? Icons.error_outline : Icons.info_outline, size: 40, color: bahaya ? C.red : C.blue),
             ),
           ),
           const SizedBox(height: 12),
