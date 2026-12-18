@@ -559,6 +559,8 @@ class _FormPageState extends State<_FormPage> {
     if (!simpan || !mounted) return;
     await jalankanDenganMuat(context, 'Menyimpan hasil skrining', () => Future.delayed(const Duration(milliseconds: 1300)));
     if (!mounted) return;
+    await tampilSukses(context, 'Hasil Skrining Tersimpan', 'Terima kasih. Jawaban Anda sudah dikirim.');
+    if (!mounted) return;
     Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => _HasilPage(sesi: s, jejakAwal: widget.jejakAwal)));
   }
 

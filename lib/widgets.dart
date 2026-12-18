@@ -113,7 +113,7 @@ class ScreenFrame extends StatefulWidget {
 
 class _ScreenFrameState extends State<ScreenFrame> {
   late final ScrollController _c = widget.controller ?? ScrollController();
-  bool _hint = true;
+  bool _hint = false;
   bool _atas = false;
   bool _scrolled = false;
 
@@ -199,7 +199,12 @@ class _ScreenFrameState extends State<ScreenFrame> {
         ),
         Expanded(
           child: Stack(children: [
-            ListView(
+            NotificationListener<ScrollMetricsNotification>(
+              onNotification: (_) {
+                WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) _onScroll(); });
+                return false;
+              },
+              child: ListView(
               controller: _c,
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               padding: EdgeInsets.zero,
@@ -226,6 +231,7 @@ class _ScreenFrameState extends State<ScreenFrame> {
                   ]),
                 ),
               ],
+              ),
             ),
             if (_hint)
               const Positioned(left: 0, right: 0, bottom: 0, child: GulirHint()),
@@ -606,4 +612,40 @@ class TitikPilih extends StatelessWidget {
         ),
         child: pilih ? const Icon(Icons.check, color: Colors.white, size: 18) : null,
       );
+}
+
+/// Dialog sukses (lingkaran hijau + centang) yang tertutup sendiri.
+Future<void> tampilSukses(BuildContext context, String judul, String pesan,
+    {Duration durasi = const Duration(milliseconds: 1900)}) async {
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => PopScope(
+      canPop: false,
+      child: Dialog(
+        backgroundColor: Colors.white,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 40),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 32, 24, 28),
+          child: Semantics(
+            liveRegion: true,
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Container(
+                width: 96, height: 96,
+                decoration: const BoxDecoration(color: C.green, shape: BoxShape.circle),
+                child: const Icon(Icons.check, color: Colors.white, size: 56),
+              ),
+              const SizedBox(height: 12),
+              Text(judul, textAlign: TextAlign.center, style: T.h2.copyWith(height: 1.5)),
+              const SizedBox(height: 12),
+              Text(pesan, textAlign: TextAlign.center, style: T.body.copyWith(color: C.n700)),
+            ]),
+          ),
+        ),
+      ),
+    ),
+  );
+  await Future.delayed(durasi);
+  if (context.mounted) Navigator.of(context, rootNavigator: true).pop();
 }

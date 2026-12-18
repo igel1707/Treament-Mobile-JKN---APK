@@ -119,58 +119,98 @@ Widget hasilCari(BuildContext context, List<Layanan> hasil, List<String> jejak) 
   );
 }
 
-class MenuLainnyaPage extends StatefulWidget {
-  const MenuLainnyaPage({super.key});
+/// Petak layanan khusus halaman Menu Lainnya (tinggi tetap 140, label 16 sp).
+class _PetakMenu extends StatelessWidget {
+  final String label, ikon;
+  final VoidCallback onTap;
+  const _PetakMenu({required this.label, required this.ikon, required this.onTap});
   @override
-  State<MenuLainnyaPage> createState() => _MenuLainnyaPageState();
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: label,
+        excludeSemantics: true,
+        child: Material(
+          color: Colors.white,
+          elevation: 0,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: C.n400, width: 1.5)),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(18),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 10),
+              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Container(
+                  width: 48, height: 48,
+                  decoration: const BoxDecoration(color: C.blue50, shape: BoxShape.circle),
+                  alignment: Alignment.center,
+                  child: Ikon(ikon, size: 34),
+                ),
+                const SizedBox(height: 4),
+                Text(label,
+                    textAlign: TextAlign.center,
+                    style: T.body.copyWith(fontWeight: FontWeight.w600, letterSpacing: -0.3, color: C.n900)),
+              ]),
+            ),
+          ),
+        ),
+      );
 }
 
-class _MenuLainnyaPageState extends State<MenuLainnyaPage> {
-  final _c = TextEditingController();
+class MenuLainnyaPage extends StatelessWidget {
+  const MenuLainnyaPage({super.key});
   static const _jejak = ['Beranda', 'Menu Lainnya'];
 
-  @override
-  void dispose() { _c.dispose(); super.dispose(); }
-
-  Widget _grid(List<Layanan> items) => GridView.count(
-        crossAxisCount: 3,
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        mainAxisSpacing: 10,
-        crossAxisSpacing: 10,
-        childAspectRatio: 0.82,
+  Widget _judul(String teks, int n, {double ukuran = 20}) => Row(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          for (final m in items) PetakLayanan(label: m.$1, ikon: m.$2, onTap: () => jalankanMenu(context, m.$3, dariJejak: _jejak)),
+          Flexible(child: Text(teks, style: T.h2.copyWith(fontSize: ukuran, height: 1.5))),
+          const SizedBox(width: 8),
+          Text('$n layanan', style: T.bodyMuted),
         ],
+      );
+
+  Widget _grid(BuildContext context, List<Layanan> items) => GridView.builder(
+        shrinkWrap: true,
+        padding: EdgeInsets.zero,
+        physics: const NeverScrollableScrollPhysics(),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 3, mainAxisSpacing: 8, crossAxisSpacing: 8, mainAxisExtent: 140),
+        itemCount: items.length,
+        itemBuilder: (_, i) => _PetakMenu(
+            label: items[i].$1, ikon: items[i].$2, onTap: () => jalankanMenu(context, items[i].$3, dariJejak: _jejak)),
       );
 
   @override
   Widget build(BuildContext context) {
-    final q = _c.text.trim();
-    final hasil = saring(q);
     return ScreenFrame(
       title: 'Menu Lainnya',
       jejak: _jejak,
       onBack: () => Navigator.pop(context),
       children: [
-        KolomCari(controller: _c, onChanged: (_) => setState(() {})),
-        const SizedBox(height: 20),
-        if (q.isNotEmpty) ...[
-          Text(hasil.isEmpty ? 'Hasil pencarian' : '${hasil.length} layanan ditemukan', style: T.h2),
-          const SizedBox(height: 8),
-          hasilCari(context, hasil, _jejak),
-        ] else ...[
-          Text('Layanan Teratas', style: T.h2),
-          const SizedBox(height: 8),
-          _grid(layananTop),
-          const SizedBox(height: 20),
-          Text('Layanan Lainnya', style: T.h2),
-          for (final g in layananGrup) ...[
-            const SizedBox(height: 12),
-            Text(g.$1, style: T.label.copyWith(color: C.blue, fontSize: 18)),
-            const SizedBox(height: 8),
-            _grid(g.$2),
-          ],
+        _judul('Layanan Teratas', layananTop.length),
+        const SizedBox(height: 10),
+        _grid(context, layananTop),
+        const SizedBox(height: 18),
+        // Pemisah selebar layar antara dua bagian.
+        LayoutBuilder(
+          builder: (_, c) => SizedBox(
+            height: 6,
+            child: OverflowBox(
+              minWidth: c.maxWidth + 48,
+              maxWidth: c.maxWidth + 48,
+              child: Container(height: 6, color: C.n200),
+            ),
+          ),
+        ),
+        const SizedBox(height: 18),
+        Text('Layanan Lainnya', style: T.h2.copyWith(height: 1.5)),
+        for (final g in layananGrup) ...[
+          const SizedBox(height: 16),
+          _judul(g.$1, g.$2.length, ukuran: 18),
+          const SizedBox(height: 10),
+          _grid(context, g.$2),
         ],
       ],
     );
