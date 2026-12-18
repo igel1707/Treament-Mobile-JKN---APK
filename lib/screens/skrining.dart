@@ -220,7 +220,7 @@ class _SkriningPageState extends State<SkriningPage> {
               Expanded(child: Text('Belum dipilih: peserta', style: T.bodyMuted)),
             ]),
           ),
-        BigButton('Mulai Skrining', gaya: o == null ? Gaya.grey : Gaya.primary, onTap: _mulai),
+        BigButton('Mulai Skrining', gaya: o == null ? Gaya.off : Gaya.primary, onTap: _mulai),
       ]),
       children: [
         Kartu(
@@ -453,7 +453,7 @@ class _DataDiriPageState extends State<_DataDiriPage> {
               Expanded(child: Text('Belum diisi: ${[if (s.bb == null) 'berat badan', if (s.tb == null) 'tinggi badan'].join(' dan ')}', style: T.bodyMuted)),
             ]),
           ),
-        BigButton('Lanjut ke Pertanyaan', gaya: siap ? Gaya.primary : Gaya.grey, onTap: _lanjut),
+        BigButton('Lanjut ke Pertanyaan', gaya: siap ? Gaya.primary : Gaya.off, onTap: _lanjut),
       ]),
       children: [
         Kartu(

@@ -11,7 +11,7 @@ class Ikon extends StatelessWidget {
       SvgPicture.asset('assets/icons/Ikon$name.svg', width: size, height: size);
 }
 
-enum Gaya { primary, outline, danger, dangerOutline, grey }
+enum Gaya { primary, outline, danger, dangerOutline, grey, off }
 
 class BigButton extends StatelessWidget {
   final String label;
@@ -35,6 +35,8 @@ class BigButton extends StatelessWidget {
         bg = Colors.white; fg = C.red; border = C.red;
       case Gaya.grey:
         bg = C.n200; fg = C.n900; border = C.n200;
+      case Gaya.off:
+        bg = C.n200; fg = C.n600; border = C.n200;
     }
     return Semantics(
       button: true,
@@ -43,9 +45,9 @@ class BigButton extends StatelessWidget {
       excludeSemantics: true,
       child: Material(
         color: bg,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: border, width: 2)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: border, width: 2)),
         child: InkWell(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(12),
           onTap: onTap,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: kTap),
@@ -113,6 +115,7 @@ class _ScreenFrameState extends State<ScreenFrame> {
   late final ScrollController _c = widget.controller ?? ScrollController();
   bool _hint = true;
   bool _atas = false;
+  bool _scrolled = false;
 
   @override
   void initState() {
@@ -127,7 +130,8 @@ class _ScreenFrameState extends State<ScreenFrame> {
     final bisa = p.maxScrollExtent > 40;
     final hint = bisa && p.pixels < 60;
     final atas = p.pixels > 40;
-    if (hint != _hint || atas != _atas) setState(() { _hint = hint; _atas = atas; });
+    final gulir = p.pixels > 0;
+    if (hint != _hint || atas != _atas || gulir != _scrolled) setState(() { _hint = hint; _atas = atas; _scrolled = gulir; });
   }
 
   @override
@@ -141,49 +145,49 @@ class _ScreenFrameState extends State<ScreenFrame> {
   Widget build(BuildContext context) {
     final j0 = widget.jejak;
     final jejak = j0.length > 3 ? [j0.first, '…', ...j0.sublist(j0.length - 2)] : j0;
+    const garis = BorderSide(color: C.divider, width: 2);
     return Scaffold(
       backgroundColor: C.bg,
       body: Column(children: [
         Container(
           width: double.infinity,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
-            border: const Border(bottom: BorderSide(color: C.divider, width: 2)),
-          ),
-          padding: EdgeInsets.fromLTRB(16, MediaQuery.of(context).padding.top + 12, 16, 16),
+          decoration: BoxDecoration(color: Colors.white, border: Border(bottom: _scrolled ? garis : BorderSide.none)),
+          padding: EdgeInsets.fromLTRB(24, MediaQuery.of(context).padding.top + 8, 24, _scrolled ? 12 : 14),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Semantics(
-              button: true,
-              label: 'Kembali',
-              excludeSemantics: true,
-              child: Material(
-                color: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: const BorderSide(color: C.blue, width: 2)),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(12),
-                  onTap: widget.onBack,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: kTap, minWidth: 140),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        const Icon(Icons.chevron_left, color: C.blue, size: 32),
-                        const SizedBox(width: 4),
-                        Text('Kembali', style: T.btn.copyWith(color: C.blue)),
-                      ]),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Semantics(
+                button: true,
+                label: 'Kembali',
+                excludeSemantics: true,
+                child: Material(
+                  color: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: const BorderSide(color: C.blue, width: 2)),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: widget.onBack,
+                    child: SizedBox(
+                      height: kTap,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 0, 28, 0),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          const Icon(Icons.chevron_left, color: C.blue, size: 28),
+                          const SizedBox(width: 8),
+                          Text('Kembali', style: T.btn.copyWith(color: C.blue)),
+                        ]),
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
             if (jejak.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [
+              const SizedBox(height: 10),
+              Wrap(crossAxisAlignment: WrapCrossAlignment.center, runSpacing: 4, children: [
                 for (var i = 0; i < jejak.length; i++) ...[
                   Text(jejak[i],
                       style: T.bodyMuted.copyWith(
-                          color: C.n900, fontWeight: i == jejak.length - 1 ? FontWeight.w700 : FontWeight.w400)),
+                          color: C.n700, fontWeight: i == jejak.length - 1 ? FontWeight.w700 : FontWeight.w500)),
                   if (i != jejak.length - 1)
                     const Padding(
                         padding: EdgeInsets.symmetric(horizontal: 6),
@@ -191,22 +195,35 @@ class _ScreenFrameState extends State<ScreenFrame> {
                 ],
               ]),
             ],
-            const SizedBox(height: 12),
-            Text(widget.title, style: T.title.copyWith(color: C.blue)),
           ]),
         ),
         Expanded(
           child: Stack(children: [
             ListView(
               controller: _c,
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.zero,
               children: [
-                ...widget.children,
-                if (_atas) ...[
-                  const SizedBox(height: 16),
-                  Center(child: KembaliKeAtas(onTap: () => _c.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeOut))),
-                  const SizedBox(height: 8),
-                ],
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 22),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
+                    border: Border(bottom: _scrolled ? BorderSide.none : garis),
+                  ),
+                  child: Text(widget.title, style: T.title.copyWith(color: C.blue, fontSize: 24, height: 1.5)),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    ...widget.children,
+                    if (_atas) ...[
+                      const SizedBox(height: 16),
+                      Center(child: KembaliKeAtas(onTap: () => _c.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeOut))),
+                      const SizedBox(height: 8),
+                    ],
+                  ]),
+                ),
               ],
             ),
             if (_hint)
@@ -215,8 +232,8 @@ class _ScreenFrameState extends State<ScreenFrame> {
         ),
         if (widget.footer != null)
           Container(
-            decoration: const BoxDecoration(color: Colors.white, border: Border(top: BorderSide(color: C.n200))),
-            padding: EdgeInsets.fromLTRB(16, 12, 16, 12 + MediaQuery.of(context).padding.bottom),
+            decoration: const BoxDecoration(color: Colors.white, border: Border(top: BorderSide(color: C.n200, width: 2))),
+            padding: EdgeInsets.fromLTRB(24, 16, 24, 16 + MediaQuery.of(context).padding.bottom),
             child: widget.footer,
           ),
       ]),
@@ -230,15 +247,15 @@ class GulirHint extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IgnorePointer(
         child: Container(
-          height: 48,
+          height: 44,
           decoration: const BoxDecoration(
             color: C.blue50,
             border: Border.symmetric(horizontal: BorderSide(color: C.blueBorder)),
           ),
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            const Icon(Icons.keyboard_arrow_down, color: C.blue, size: 24),
+            const Icon(Icons.keyboard_arrow_down, color: Color(0xFF064A73), size: 24),
             const SizedBox(width: 4),
-            Text('Gulir ke bawah', style: T.label.copyWith(color: C.blue, fontSize: 14)),
+            Text('Gulir ke bawah', style: T.label.copyWith(color: const Color(0xFF064A73), fontSize: 16, height: 1)),
           ]),
         ),
       );
@@ -329,14 +346,14 @@ class PickField extends StatelessWidget {
         excludeSemantics: true,
         child: Material(
           color: readOnly ? C.n100 : Colors.white,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: bc, width: error ? 3 : 2)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: bc, width: error ? 3 : 2)),
           child: InkWell(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(14),
             onTap: readOnly ? null : onTap,
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: kTap),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.fromLTRB(12, 12, 14, 12),
                 child: Row(children: [
                   if (leading != null) ...[leading!, const SizedBox(width: 12)],
                   Expanded(
@@ -377,43 +394,42 @@ Future<int?> showOptionSheet(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.white,
-    showDragHandle: true,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
     builder: (ctx) => SafeArea(
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.85),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(title, style: T.h2),
-                if (subtitle != null) Text(subtitle, style: T.bodyMuted),
-              ]),
-            ),
+        constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.88),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Container(
+            padding: const EdgeInsets.fromLTRB(24, 12, 24, 8),
+            decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: C.n200, width: 2))),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Center(child: Container(width: 48, height: 6, decoration: BoxDecoration(color: const Color(0xFFB8C0C7), borderRadius: BorderRadius.circular(3)))),
+              const SizedBox(height: 4),
+              Text(title, style: T.h2.copyWith(height: 1.5)),
+              if (subtitle != null) Text(subtitle, style: T.body.copyWith(color: C.n700)),
+            ]),
           ),
           Flexible(
             child: ListView.separated(
               shrinkWrap: true,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
               itemCount: count,
-              separatorBuilder: (_, __) => const SizedBox(height: 8),
+              separatorBuilder: (_, __) => const SizedBox(height: 12),
               itemBuilder: (_, i) {
                 final on = enabled?.call(i) ?? true;
                 return Material(
                   color: on ? Colors.white : C.n100,
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16), side: BorderSide(color: on ? const Color(0xFF5E92BD) : C.n200, width: 2)),
+                      borderRadius: BorderRadius.circular(14), side: BorderSide(color: on ? const Color(0xFF5E92BD) : C.n200, width: 2)),
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(14),
                     onTap: on ? () => Navigator.pop(ctx, i) : null,
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(minHeight: kTap),
                       child: Align(
                         alignment: Alignment.centerLeft,
                         child: Padding(
-                          padding: const EdgeInsets.all(16),
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                           child: Column(
                               mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: itemBuilder(i)),
                         ),
@@ -424,9 +440,10 @@ Future<int?> showOptionSheet(
               },
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: SizedBox(width: double.infinity, child: BigButton('Tutup', gaya: Gaya.grey, onTap: () => Navigator.pop(ctx))),
+          Container(
+            padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
+            decoration: const BoxDecoration(border: Border(top: BorderSide(color: C.n200, width: 2))),
+            child: BigButton('Tutup', gaya: Gaya.grey, onTap: () => Navigator.pop(ctx)),
           ),
         ]),
       ),
@@ -443,8 +460,9 @@ Future<int?> pilihTeks(BuildContext context, String title, List<String> opsi, {S
       count: opsi.length,
       itemBuilder: (i) => [
         Row(children: [
-          Expanded(child: Text(opsi[i], style: T.body.copyWith(fontWeight: i == terpilih ? FontWeight.w700 : FontWeight.w500))),
-          if (i == terpilih) const Icon(Icons.check, color: C.blue),
+          Expanded(child: Text(opsi[i], style: T.body.copyWith(fontWeight: i == terpilih ? FontWeight.w700 : FontWeight.w600, color: C.n900))),
+          const SizedBox(width: 12),
+          TitikPilih(i == terpilih),
         ]),
       ],
     );
@@ -470,14 +488,14 @@ Future<void> tampilDialog(
     context: context,
     builder: (ctx) => Dialog(
       backgroundColor: Colors.white,
-      insetPadding: const EdgeInsets.all(16),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Center(
             child: Container(
-              width: 76, height: 76,
+              width: 72, height: 72,
               decoration: BoxDecoration(color: bahaya ? C.red50 : C.blue50, shape: BoxShape.circle),
               alignment: Alignment.center,
               child: ikon != null
@@ -486,17 +504,17 @@ Future<void> tampilDialog(
             ),
           ),
           const SizedBox(height: 12),
-          Text(judul, textAlign: TextAlign.center, style: T.h2),
-          const SizedBox(height: 8),
-          Text(pesan, textAlign: TextAlign.center, style: T.bodyMuted),
+          Text(judul, textAlign: TextAlign.center, style: T.h2.copyWith(height: 1.5)),
+          const SizedBox(height: 12),
+          Text(pesan, textAlign: TextAlign.center, style: T.body.copyWith(color: C.n700)),
           if (isi != null) ...[const SizedBox(height: 12), isi],
           const SizedBox(height: 20),
-          for (final a in aksi) ...[
-            BigButton(a.label, gaya: a.gaya, onTap: () {
+          for (var i = 0; i < aksi.length; i++) ...[
+            if (i > 0) const SizedBox(height: 12),
+            BigButton(aksi[i].label, gaya: aksi[i].gaya, onTap: () {
               Navigator.pop(ctx);
-              a.onTap?.call();
+              aksi[i].onTap?.call();
             }),
-            const SizedBox(height: 8),
           ],
         ]),
       ),
@@ -513,18 +531,22 @@ Future<void> jalankanDenganMuat(BuildContext context, String judul, Future<void>
       canPop: false,
       child: Dialog(
         backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        insetPadding: const EdgeInsets.symmetric(horizontal: 48),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Stack(alignment: Alignment.center, children: [
-              const SizedBox(width: 112, height: 112, child: CircularProgressIndicator(strokeWidth: 6, color: C.blue)),
-              Image.asset('assets/images/logo-mobile-jkn-launcher.png', width: 64, height: 64),
+              const SizedBox(
+                  width: 112,
+                  height: 112,
+                  child: CircularProgressIndicator(strokeWidth: 6, color: C.blue, backgroundColor: C.blue50, value: null)),
+              ClipRRect(borderRadius: BorderRadius.circular(16), child: Image.asset('assets/images/logo-mobile-jkn-launcher.png', width: 72, height: 72)),
             ]),
             const SizedBox(height: 16),
-            Text(judul, textAlign: TextAlign.center, style: T.h2),
+            Text(judul, textAlign: TextAlign.center, style: T.h2.copyWith(fontSize: 18, height: 1.5)),
             const SizedBox(height: 4),
-            Text('Mohon tunggu sebentar. Jangan tutup aplikasi.', textAlign: TextAlign.center, style: T.bodyMuted),
+            Text('Mohon tunggu sebentar. Jangan tutup aplikasi.', textAlign: TextAlign.center, style: T.body.copyWith(color: C.n700)),
           ]),
         ),
       ),
@@ -568,3 +590,19 @@ Future<void> belumTersedia(BuildContext context) => tampilDialog(
       pesan: 'Layanan ini belum ada di prototipe treatment. Silakan pilih layanan lain.',
       aksi: [const AksiDialog('Tutup', gaya: Gaya.primary)],
     );
+
+/// Penanda pilihan (lingkaran 28 dp, centang saat terpilih).
+class TitikPilih extends StatelessWidget {
+  final bool pilih;
+  const TitikPilih(this.pilih, {super.key});
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 28, height: 28,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: pilih ? C.blue : Colors.white,
+          border: Border.all(color: pilih ? C.blue : C.n400, width: 2),
+        ),
+        child: pilih ? const Icon(Icons.check, color: Colors.white, size: 18) : null,
+      );
+}

@@ -26,8 +26,8 @@ Future<void> bukaPendaftaran(BuildContext context, {List<String> dari = const ['
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(jenis[i].$1, style: T.body.copyWith(fontWeight: FontWeight.w700, fontSize: 17)),
-            Text(jenis[i].$2, style: T.bodyMuted),
+            Text(jenis[i].$1, style: T.body.copyWith(fontWeight: FontWeight.w700, color: C.n900)),
+            Text(jenis[i].$2, style: T.body.copyWith(color: C.n700)),
           ]),
         ),
         const Icon(Icons.chevron_right, color: C.blue, size: 30),
@@ -48,7 +48,7 @@ class _Bagian extends StatelessWidget {
   const _Bagian(this.no, this.judul);
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 8, bottom: 12),
+        padding: const EdgeInsets.only(top: 8, bottom: 4),
         child: Row(children: [
           Container(
             width: 32, height: 32, alignment: Alignment.center,
@@ -56,7 +56,7 @@ class _Bagian extends StatelessWidget {
             child: Text('$no', style: T.label.copyWith(color: Colors.white, fontSize: 16)),
           ),
           const SizedBox(width: 10),
-          Text(judul, style: T.h2),
+          Text(judul, style: T.h2.copyWith(fontSize: 20)),
         ]),
       );
 }
@@ -89,8 +89,16 @@ class _FormAntreanPageState extends State<FormAntreanPage> {
       title: 'Siapa yang membutuhkan pelayanan?',
       count: _pesertaList.length,
       itemBuilder: (i) => [
-        Text(_pesertaList[i].$1, style: T.body.copyWith(fontWeight: i == peserta ? FontWeight.w700 : FontWeight.w500)),
-        Text(_pesertaList[i].$2, style: T.bodyMuted),
+        Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(_pesertaList[i].$1, style: T.body.copyWith(fontWeight: i == peserta ? FontWeight.w700 : FontWeight.w600, color: C.n900)),
+              Text(_pesertaList[i].$2, style: T.body.copyWith(color: C.n700)),
+            ]),
+          ),
+          const SizedBox(width: 12),
+          TitikPilih(i == peserta),
+        ]),
       ],
     );
     if (i != null) setState(() => peserta = i);
@@ -143,6 +151,8 @@ class _FormAntreanPageState extends State<FormAntreanPage> {
       );
       return;
     }
+    await jalankanDenganMuat(context, 'Menyimpan pendaftaran', () => Future.delayed(const Duration(milliseconds: 1500)));
+    if (!mounted) return;
     await _dialogBerhasil();
     if (!mounted) return;
     Navigator.push(
@@ -211,8 +221,8 @@ class _FormAntreanPageState extends State<FormAntreanPage> {
   Widget build(BuildContext context) {
     final kurang = _kurang;
     return ScreenFrame(
-      title: 'Fasilitas Kesehatan Tingkat Pertama',
-      jejak: [...widget.jejakAwal, 'Jenis Antrean', 'Formulir'],
+      title: 'Fasilitas Kesehatan\nTingkat Pertama',
+      jejak: [...widget.jejakAwal, if (widget.jejakAwal.length == 1) 'Jenis Antrean', 'Formulir'],
       onBack: () => Navigator.pop(context),
       footer: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (kurang.isNotEmpty)
@@ -224,7 +234,7 @@ class _FormAntreanPageState extends State<FormAntreanPage> {
               Expanded(child: Text('Belum lengkap: ${kurang.join(', ')}.', style: T.bodyMuted.copyWith(color: C.red, fontWeight: FontWeight.w700))),
             ]),
           ),
-        BigButton('Simpan', gaya: kurang.isEmpty ? Gaya.primary : Gaya.grey, onTap: _simpan),
+        BigButton('Simpan', gaya: kurang.isEmpty ? Gaya.primary : Gaya.off, onTap: _simpan),
       ]),
       children: [
         const _Bagian(1, 'Data Peserta'),
@@ -235,8 +245,8 @@ class _FormAntreanPageState extends State<FormAntreanPage> {
           child: Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(_pesertaList[peserta].$1, style: T.body.copyWith(fontWeight: FontWeight.w700)),
-                Text(_pesertaList[peserta].$2, style: T.bodyMuted),
+                Text(_pesertaList[peserta].$1, style: T.body.copyWith(fontWeight: FontWeight.w600)),
+                Text(_pesertaList[peserta].$2, style: T.body.copyWith(color: C.n700)),
               ]),
             ),
             const Icon(Icons.keyboard_arrow_down, color: C.n900, size: 28),
@@ -273,7 +283,7 @@ class _FormAntreanPageState extends State<FormAntreanPage> {
             if (i != null) setState(() => poli = i);
           },
           child: Row(children: [
-            Expanded(child: Text(poli == null ? 'Pilih poli' : poliList[poli!], style: poli == null ? T.bodyMuted : T.body.copyWith(fontWeight: FontWeight.w700))),
+            Expanded(child: Text(poli == null ? 'Pilih poli' : poliList[poli!], style: poli == null ? T.bodyMuted : T.body.copyWith(fontWeight: FontWeight.w600))),
             const Icon(Icons.keyboard_arrow_down, color: C.n900, size: 28),
           ]),
         ),
@@ -300,7 +310,7 @@ class _FormAntreanPageState extends State<FormAntreanPage> {
                       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                         Text(tanggalList[k].split(', ').first, style: T.btn.copyWith(color: tanggal == k ? Colors.white : C.n900)),
                         Text(tanggalList[k].split(', ').last,
-                            style: T.bodyMuted.copyWith(fontSize: 14, color: tanggal == k ? Colors.white : C.n700)),
+                            style: T.bodyMuted.copyWith(color: tanggal == k ? Colors.white : C.n700)),
                       ]),
                     ),
                   ),
@@ -320,9 +330,9 @@ class _FormAntreanPageState extends State<FormAntreanPage> {
               child: jadwal == null
                   ? Text('Pilih tenaga medis', style: T.bodyMuted)
                   : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(jadwalList[jadwal!].dokter, style: T.body.copyWith(fontWeight: FontWeight.w700)),
+                      Text(jadwalList[jadwal!].dokter, style: T.body.copyWith(fontWeight: FontWeight.w600)),
                       Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, children: [
-                        Text('Pukul ${jadwalList[jadwal!].jam}', style: T.bodyMuted),
+                        Text('Pukul ${jadwalList[jadwal!].jam}', style: T.body.copyWith(color: C.n700)),
                         const _Pil('Buka', true),
                       ]),
                     ]),
@@ -368,13 +378,13 @@ class _Kotak extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
         color: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: error ? C.red : const Color(0xFF5E92BD), width: error ? 3 : 2)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: error ? C.red : const Color(0xFF5E92BD), width: error ? 3 : 2)),
         child: InkWell(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(14),
           onTap: onTap,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: kTap),
-            child: Padding(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12), child: child),
+            child: Padding(padding: const EdgeInsets.fromLTRB(12, 12, 14, 12), child: child),
           ),
         ),
       );
@@ -386,12 +396,12 @@ class _Pil extends StatelessWidget {
   const _Pil(this.t, this.ok);
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
         decoration: BoxDecoration(color: ok ? C.green : C.red, borderRadius: BorderRadius.circular(999)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           const Icon(Icons.circle, size: 8, color: Colors.white),
-          const SizedBox(width: 6),
-          Text(t, style: T.label.copyWith(color: Colors.white, fontSize: 14)),
+          const SizedBox(width: 5),
+          Text(t, style: T.label.copyWith(color: Colors.white, fontSize: 16, height: 1.3)),
         ]),
       );
 }
@@ -430,23 +440,23 @@ class _KarcisPageState extends State<KarcisPage> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setD) => Dialog(
           backgroundColor: Colors.white,
-          insetPadding: const EdgeInsets.all(16),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Center(
                 child: Container(
-                  width: 76, height: 76,
+                  width: 72, height: 72,
                   decoration: const BoxDecoration(color: C.red50, shape: BoxShape.circle),
                   child: const Icon(Icons.error_outline, size: 40, color: C.red),
                 ),
               ),
               const SizedBox(height: 12),
-              Text('Batalkan Antrean?', textAlign: TextAlign.center, style: T.h2),
-              const SizedBox(height: 8),
+              Text('Batalkan Antrean?', textAlign: TextAlign.center, style: T.h2.copyWith(height: 1.5)),
+              const SizedBox(height: 12),
               Text('Antrean yang dibatalkan tidak dapat dikembalikan. Pilih alasan pembatalan terlebih dahulu.',
-                  textAlign: TextAlign.center, style: T.bodyMuted),
+                  textAlign: TextAlign.center, style: T.body.copyWith(color: C.n700)),
               const SizedBox(height: 16),
               Text('Alasan Pembatalan', style: T.label),
               const SizedBox(height: 8),
@@ -465,7 +475,7 @@ class _KarcisPageState extends State<KarcisPage> {
                 Navigator.pop(ctx);
                 Navigator.pop(context);
               }),
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
               BigButton('Kembali', gaya: Gaya.grey, onTap: () => Navigator.pop(ctx)),
             ]),
           ),
@@ -484,28 +494,30 @@ class _KarcisPageState extends State<KarcisPage> {
     ];
     return ScreenFrame(
       title: 'Karcis Antrean',
-      jejak: [...w.jejakAwal, 'Formulir', 'Karcis Antrean'],
+      jejak: const ['Beranda', 'Formulir', 'Karcis Antrean'],
       onBack: () => Navigator.pop(context),
       children: [
-        Kartu(
+        Container(
+          width: double.infinity,
           padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24), border: Border.all(color: const Color(0xFFD3D8DC), width: 2)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('Nomor Antrean', textAlign: TextAlign.center, style: T.bodyMuted),
-            const Text('PU5-014', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Montserrat', fontSize: 48, fontWeight: FontWeight.w800, color: C.blue)),
+            Text('Nomor Antrean', textAlign: TextAlign.center, style: T.bodyMuted.copyWith(color: C.n600)),
+            const Text('PU5-014', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Montserrat', fontSize: 48, fontWeight: FontWeight.w700, color: C.blue, height: 1.3)),
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(color: C.blue50, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.blueBorder, width: 2)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, children: [
-                  Text('Tanggal kunjungan', style: T.bodyMuted.copyWith(color: C.n900)),
+                  Text('Tanggal kunjungan', style: T.body.copyWith(color: C.n700)),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 1),
                     decoration: BoxDecoration(color: C.blue, borderRadius: BorderRadius.circular(999)),
-                    child: Text(w.tanggal.split(', ').first, style: T.label.copyWith(color: Colors.white, fontSize: 14)),
+                    child: Text(w.tanggal.split(', ').first, style: T.label.copyWith(color: Colors.white, fontSize: 16, height: 1.4)),
                   ),
                 ]),
-                Text(w.tanggal.split(', ').last, style: T.body.copyWith(fontWeight: FontWeight.w700)),
+                Text(w.tanggal.split(', ').last, style: T.body.copyWith(fontWeight: FontWeight.w700, color: C.n900)),
                 const Divider(height: 20),
                 Row(children: [
                   Expanded(child: _Info('Jam praktik', w.jadwal.jam)),
@@ -513,8 +525,8 @@ class _KarcisPageState extends State<KarcisPage> {
                 ]),
                 const Divider(height: 20),
                 Row(children: [
-                  Expanded(child: Text('Perkiraan waktu tunggu', style: T.bodyMuted)),
-                  Text('Belum\ntersedia', textAlign: TextAlign.right, style: T.body.copyWith(fontWeight: FontWeight.w700)),
+                  Expanded(child: Text('Perkiraan waktu tunggu', style: T.body.copyWith(color: C.n700))),
+                  Text('Belum\ntersedia', textAlign: TextAlign.right, style: T.body.copyWith(fontWeight: FontWeight.w700, color: C.n900)),
                 ]),
               ]),
             ),
@@ -522,18 +534,18 @@ class _KarcisPageState extends State<KarcisPage> {
             BigButton('Klik untuk memperbarui data antrean', gaya: Gaya.outline, onTap: _perbarui),
             const SizedBox(height: 6),
             Center(child: Text('Terakhir diperbarui pukul ${_jam(diperbarui)}', style: T.bodyMuted)),
-            const Divider(height: 28),
+            const _Sobek(),
             _Info('Peserta', w.peserta),
             const SizedBox(height: 10),
             Row(children: [Expanded(child: _Info('Poli', w.poli)), Expanded(child: _Info('Tenaga medis', w.jadwal.dokter))]),
             const SizedBox(height: 10),
-            Text('Fasilitas kesehatan', style: T.bodyMuted),
+            Text('Fasilitas kesehatan', style: T.bodyMuted.copyWith(color: C.n600)),
             Container(
               margin: const EdgeInsets.only(top: 6),
               padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: C.n100, borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(color: C.n100, borderRadius: BorderRadius.circular(14)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Puskesmas Contoh', style: T.body.copyWith(fontWeight: FontWeight.w700)),
+                Text('Puskesmas Contoh', style: T.body.copyWith(fontWeight: FontWeight.w700, color: C.n900)),
                 const SizedBox(height: 4),
                 Row(children: [const Icon(Icons.location_on_outlined, size: 20), const SizedBox(width: 6), Text('Jl. Contoh No. 1, Malang', style: T.bodyMuted.copyWith(color: C.n900))]),
                 Row(children: [const Icon(Icons.phone_outlined, size: 20), const SizedBox(width: 6), Text('(0341) 000000', style: T.bodyMuted.copyWith(color: C.n900))]),
@@ -541,7 +553,7 @@ class _KarcisPageState extends State<KarcisPage> {
             ),
             const SizedBox(height: 10),
             _Info('Keluhan', w.keluhan),
-            const Divider(height: 28),
+            const _Sobek(),
             Text('Tahap layanan', style: T.label.copyWith(color: C.n900)),
             const SizedBox(height: 10),
             for (var i = 0; i < tahap.length; i++)
@@ -560,8 +572,8 @@ class _KarcisPageState extends State<KarcisPage> {
                     child: Padding(
                       padding: const EdgeInsets.only(bottom: 14),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(tahap[i].$1, style: T.body.copyWith(fontWeight: FontWeight.w700)),
-                        Text(tahap[i].$2, style: T.bodyMuted),
+                        Text(tahap[i].$1, style: T.body.copyWith(fontWeight: FontWeight.w700, color: C.n900)),
+                        Text(tahap[i].$2, style: T.body.copyWith(color: C.n700)),
                       ]),
                     ),
                   ),
@@ -581,7 +593,34 @@ class _Info extends StatelessWidget {
   const _Info(this.a, this.b);
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(a, style: T.bodyMuted),
-        Text(b, style: T.body.copyWith(fontWeight: FontWeight.w700)),
+        Text(a, style: T.bodyMuted.copyWith(color: C.n600)),
+        Text(b, style: T.body.copyWith(fontWeight: FontWeight.w600, color: C.n900)),
       ]);
+}
+
+/// Garis putus-putus dengan takik di tepi kartu, seperti karcis.
+class _Sobek extends StatelessWidget {
+  const _Sobek();
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        height: 36,
+        child: Stack(clipBehavior: Clip.none, alignment: Alignment.center, children: [
+          LayoutBuilder(builder: (_, c) => CustomPaint(size: Size(c.maxWidth, 2), painter: _PutusPainter())),
+          Positioned(left: -32, child: Container(width: 24, height: 24, decoration: const BoxDecoration(color: C.bg, shape: BoxShape.circle))),
+          Positioned(right: -32, child: Container(width: 24, height: 24, decoration: const BoxDecoration(color: C.bg, shape: BoxShape.circle))),
+        ]),
+      );
+}
+
+class _PutusPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()..color = const Color(0xFFB8C0C7)..strokeWidth = 2;
+    for (double x = 0; x < size.width; x += 10) {
+      canvas.drawLine(Offset(x, 1), Offset((x + 5).clamp(0, size.width), 1), p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

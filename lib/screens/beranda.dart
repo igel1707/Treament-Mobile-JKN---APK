@@ -112,7 +112,7 @@ class _BerandaPageState extends State<BerandaPage> {
         Expanded(
           child: Stack(children: [
             ListView(controller: _scroll, padding: const EdgeInsets.fromLTRB(16, 16, 16, 24), children: [
-              Text('$_sapa,', style: T.body.copyWith(color: const Color(0xFF0B6C8A))),
+              Text('$_sapa,', style: T.body.copyWith(fontSize: 18, fontWeight: FontWeight.w500, color: C.blue)),
               const SizedBox(height: 2),
               Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 10, children: [
                 const Text('Siti Rahayu', style: TextStyle(fontFamily: 'Montserrat', fontSize: 28, fontWeight: FontWeight.w800, color: C.navy)),

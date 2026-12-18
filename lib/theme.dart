@@ -32,7 +32,7 @@ class T {
   static const _f = 'Montserrat';
   static const title = TextStyle(fontFamily: _f, fontSize: 24, fontWeight: FontWeight.w700, color: C.n900, height: 1.3);
   static const h2 = TextStyle(fontFamily: _f, fontSize: 20, fontWeight: FontWeight.w700, color: C.n900, height: 1.4);
-  static const body = TextStyle(fontFamily: _f, fontSize: 18, fontWeight: FontWeight.w500, color: C.n900, height: 1.5);
+  static const body = TextStyle(fontFamily: _f, fontSize: 16, fontWeight: FontWeight.w400, color: C.n900, height: 1.5);
   static const bodyMuted = TextStyle(fontFamily: _f, fontSize: 16, fontWeight: FontWeight.w400, color: C.n600, height: 1.5);
   static const label = TextStyle(fontFamily: _f, fontSize: 16, fontWeight: FontWeight.w700, color: C.n700, height: 1.5);
   static const btn = TextStyle(fontFamily: _f, fontSize: 18, fontWeight: FontWeight.w700, height: 1.3);
