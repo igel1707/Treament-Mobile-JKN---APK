@@ -201,6 +201,7 @@ class _ScreenFrameState extends State<ScreenFrame> {
           child: Stack(children: [
             ListView(
               controller: _c,
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               padding: EdgeInsets.zero,
               children: [
                 Container(
